@@ -20,6 +20,8 @@ COPY . .
 RUN pnpm install -g @nestjs/cli
 
 RUN chown -R node:node /app
+RUN mkdir -p ./.pnpm-store && chown -R node:node ./.pnpm-store
+
 USER node
 
 CMD ["pnpm", "run", "start:dev"]
