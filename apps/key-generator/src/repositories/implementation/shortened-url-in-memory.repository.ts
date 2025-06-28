@@ -1,0 +1,58 @@
+import { ShortenedURL } from '../../entities/shortened-url';
+import {
+  ICreateShortenedURL,
+  IUpdateShortenedURL,
+  ShortenedURLRepository,
+} from '../shortened-url.repository';
+
+export class ShortenedURLRepositoryInMemory implements ShortenedURLRepository {
+  idCounter: number = 1;
+  data: ShortenedURL[] = [];
+
+  async findOneById(id: number): Promise<ShortenedURL | undefined> {
+    return this.data.find((item) => item.id === id);
+  }
+
+  async findOneByCode(code: string): Promise<ShortenedURL | undefined> {
+    return this.data.find((item) => item.code === code);
+  }
+
+  async findManyByUserId(userId: number): Promise<ShortenedURL[]> {
+    return this.data.filter((item) => item.userId === userId);
+  }
+
+  async create(data: ICreateShortenedURL): Promise<ShortenedURL> {
+    const newURL = new ShortenedURL({
+      id: this.idCounter,
+      urlOrigin: data.urlOrigin,
+      userId: data.userId,
+      code: data.code,
+      accessCount: 0,
+      createdAt: new Date(),
+    });
+    this.data.push(newURL);
+
+    this.idCounter += 1;
+
+    return newURL;
+  }
+
+  async update(id: number, data: IUpdateShortenedURL): Promise<ShortenedURL> {
+    const updatedURL = this.data.find((item) => item.id === id);
+
+    if (!updatedURL)
+      throw Error('Error trying to udpate url that does not exists');
+
+    updatedURL.urlOrigin = data.urlOrigin;
+
+    return updatedURL;
+  }
+
+  async delete(id: number): Promise<void> {
+    const updatedURL = this.data.find((item) => item.id === id);
+    if (!updatedURL)
+      throw Error('Error trying to delete url that does not exists');
+
+    updatedURL.deletedAt = new Date();
+  }
+}

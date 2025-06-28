@@ -1,8 +1,79 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
+import { ShortenedURLRepository } from './repositories/shortened-url.repository';
+import { randomUUID } from 'crypto';
 
 @Injectable()
 export class KeyGeneratorService {
-  getHello(): string {
-    return 'Hello World!';
+  constructor(private shortenedUrlRepository: ShortenedURLRepository) {}
+
+  async findOneUrlByCode(code: string) {
+    const url = await this.shortenedUrlRepository.findOneByCode(code);
+
+    if (!url) throw new BadRequestException('URL was not found');
+
+    return url;
+  }
+
+  async findManyUrlsByUserId(userId: number) {
+    const urls = await this.shortenedUrlRepository.findManyByUserId(userId);
+
+    return urls;
+  }
+
+  async create(data: { url: string; userId?: number }) {
+    let code = randomUUID().slice(0, 6);
+
+    let codeAlreadyExists =
+      await this.shortenedUrlRepository.findOneByCode(code);
+
+    while (codeAlreadyExists) {
+      code = randomUUID().slice(0, 6);
+
+      codeAlreadyExists = await this.shortenedUrlRepository.findOneByCode(code);
+    }
+
+    const insertedURL = await this.shortenedUrlRepository.create({
+      urlOrigin: data.url,
+      userId: data.userId,
+      code,
+    });
+
+    return insertedURL;
+  }
+
+  async update(
+    conditions: { userId: number; urlId: number },
+    data: { url: string },
+  ) {
+    const shortenedURL = await this.shortenedUrlRepository.findOneById(
+      conditions.urlId,
+    );
+    if (!shortenedURL) throw new BadRequestException('Url does not exists');
+
+    if (conditions.userId !== shortenedURL.userId)
+      throw new BadRequestException(
+        'You cannot update an url that is not yours',
+      );
+
+    const updatedURL = await this.shortenedUrlRepository.update(
+      conditions.urlId,
+      { urlOrigin: data.url },
+    );
+
+    return updatedURL;
+  }
+
+  async delete(conditions: { userId: number; urlId: number }) {
+    const shortenedURL = await this.shortenedUrlRepository.findOneById(
+      conditions.urlId,
+    );
+    if (!shortenedURL) throw new BadRequestException('Url does not exists');
+
+    if (conditions.userId !== shortenedURL.userId)
+      throw new BadRequestException(
+        'You cannot delete an url that is not yours',
+      );
+
+    await this.shortenedUrlRepository.delete(conditions.urlId);
   }
 }

@@ -11,12 +11,12 @@ describe('KeyGeneratorController', () => {
       providers: [KeyGeneratorService],
     }).compile();
 
-    keyGeneratorController = app.get<KeyGeneratorController>(KeyGeneratorController);
+    keyGeneratorController = app.get<KeyGeneratorController>(
+      KeyGeneratorController,
+    );
   });
 
   describe('root', () => {
-    it('should return "Hello World!"', () => {
-      expect(keyGeneratorController.getHello()).toBe('Hello World!');
-    });
+    it.todo('should return "Hello World!"');
   });
 });
