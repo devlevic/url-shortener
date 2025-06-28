@@ -24,6 +24,8 @@ import {
   ApiBadRequestResponse,
   ApiBearerAuth,
   ApiOkResponse,
+  ApiParam,
+  ApiPermanentRedirectResponse,
   ApiResponse,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
@@ -35,6 +37,10 @@ export class ShortenerController {
   constructor(private readonly keyGeneratorService: ShortenerService) {}
 
   @Get(':code')
+  @ApiPermanentRedirectResponse({
+    description:
+      'Redirects to the stored original URL (You will get redirect so swagger will not show you the original URL)',
+  })
   @ApiBadRequestResponse({
     description: 'Returns "URL was not found" if you provided an invalid code',
   })
@@ -100,6 +106,11 @@ export class ShortenerController {
     description:
       'Returns "You cannot update an url that is not yours" if you provided an id that is not yours',
   })
+  @ApiParam({
+    description: 'An shortened url id (uuid)',
+    name: 'id',
+    type: 'string',
+  })
   @ApiOkResponse({
     description: 'Show updated url',
     isArray: true,
@@ -126,6 +137,11 @@ export class ShortenerController {
 
   @ApiBearerAuth()
   @ApiUnauthorizedResponse()
+  @ApiParam({
+    description: 'An shortened url id (uuid)',
+    name: 'id',
+    type: 'string',
+  })
   @ApiBadRequestResponse({
     description: 'Returns "Url does not exists" if you provided an invalid id',
   })
