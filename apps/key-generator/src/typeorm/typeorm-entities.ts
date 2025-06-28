@@ -24,15 +24,16 @@ export const ShortenedURLSchema = new EntitySchema<ShortenedURL>({
       length: 6,
     },
     createdAt: {
-      type: 'date',
+      type: 'timestamptz',
       default: () => 'NOW()',
     },
     updatedAt: {
-      type: 'date',
+      type: 'timestamptz',
       nullable: true,
+      updateDate: true,
     },
     deletedAt: {
-      type: 'date',
+      type: 'timestamptz',
       nullable: true,
       deleteDate: true,
     },
