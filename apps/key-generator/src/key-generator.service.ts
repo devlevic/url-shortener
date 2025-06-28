@@ -1,10 +1,13 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { ShortenedURLRepository } from './repositories/shortened-url.repository';
-import { randomUUID } from 'crypto';
+import { RandomKeyGeneratorService } from './random-key-generator/random-key-generator.service';
 
 @Injectable()
 export class KeyGeneratorService {
-  constructor(private shortenedUrlRepository: ShortenedURLRepository) {}
+  constructor(
+    private shortenedUrlRepository: ShortenedURLRepository,
+    private randomKeyGeneratorService: RandomKeyGeneratorService,
+  ) {}
 
   async visitURL(code: string) {
     const url = await this.shortenedUrlRepository.findOneByCode(code);
@@ -26,13 +29,12 @@ export class KeyGeneratorService {
   }
 
   async create(data: { url: string; userId?: string }) {
-    let code = randomUUID().slice(0, 6);
-
+    let code = this.randomKeyGeneratorService.generate();
     let codeAlreadyExists =
       await this.shortenedUrlRepository.findOneByCode(code);
 
     while (codeAlreadyExists) {
-      code = randomUUID().slice(0, 6);
+      code = this.randomKeyGeneratorService.generate();
 
       codeAlreadyExists = await this.shortenedUrlRepository.findOneByCode(code);
     }
