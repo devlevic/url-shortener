@@ -18,13 +18,13 @@ export class KeyGeneratorService {
     return url;
   }
 
-  async findManyUrlsByUserId(userId: number) {
+  async findManyUrlsByUserId(userId: string) {
     const urls = await this.shortenedUrlRepository.findManyByUserId(userId);
 
     return urls;
   }
 
-  async create(data: { url: string; userId?: number }) {
+  async create(data: { url: string; userId?: string }) {
     let code = randomUUID().slice(0, 6);
 
     let codeAlreadyExists =
@@ -46,7 +46,7 @@ export class KeyGeneratorService {
   }
 
   async update(
-    conditions: { userId: number; urlId: number },
+    conditions: { userId: string; urlId: string },
     data: { url: string },
   ) {
     const shortenedURL = await this.shortenedUrlRepository.findOneById(
@@ -67,7 +67,7 @@ export class KeyGeneratorService {
     return updatedURL;
   }
 
-  async delete(conditions: { userId: number; urlId: number }) {
+  async delete(conditions: { userId: string; urlId: string }) {
     const shortenedURL = await this.shortenedUrlRepository.findOneById(
       conditions.urlId,
     );

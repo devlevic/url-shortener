@@ -1,7 +1,7 @@
 export class ShortenedURL {
-  id: number;
+  id: string;
+  userId?: string;
   urlOrigin: string;
-  userId?: number;
   code: string;
   accessCount: number;
 

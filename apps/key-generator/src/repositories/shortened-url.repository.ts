@@ -2,7 +2,7 @@ import { ShortenedURL } from '../entities/shortened-url';
 
 export interface ICreateShortenedURL {
   urlOrigin: string;
-  userId?: number;
+  userId?: string;
   code: string;
 }
 
@@ -12,10 +12,10 @@ export interface IUpdateShortenedURL {
 }
 
 export abstract class ShortenedURLRepository {
-  abstract findOneById(id: number): Promise<ShortenedURL | undefined>;
+  abstract findOneById(id: string): Promise<ShortenedURL | undefined>;
   abstract findOneByCode(code: string): Promise<ShortenedURL | undefined>;
-  abstract findManyByUserId(userId: number): Promise<ShortenedURL[]>;
+  abstract findManyByUserId(userId: string): Promise<ShortenedURL[]>;
   abstract create(user: ICreateShortenedURL): Promise<ShortenedURL>;
-  abstract update(id: number, data: IUpdateShortenedURL): Promise<ShortenedURL>;
-  abstract delete(id: number): Promise<void>;
+  abstract update(id: string, data: IUpdateShortenedURL): Promise<ShortenedURL>;
+  abstract delete(id: string): Promise<void>;
 }

@@ -1,3 +1,4 @@
+import { randomUUID } from 'crypto';
 import { ShortenedURL } from '../../entities/shortened-url';
 import {
   ICreateShortenedURL,
@@ -6,10 +7,9 @@ import {
 } from '../shortened-url.repository';
 
 export class ShortenedURLRepositoryInMemory implements ShortenedURLRepository {
-  idCounter: number = 1;
   data: ShortenedURL[] = [];
 
-  async findOneById(id: number): Promise<ShortenedURL | undefined> {
+  async findOneById(id: string): Promise<ShortenedURL | undefined> {
     return this.data.find((item) => item.id === id);
   }
 
@@ -17,13 +17,13 @@ export class ShortenedURLRepositoryInMemory implements ShortenedURLRepository {
     return this.data.find((item) => item.code === code);
   }
 
-  async findManyByUserId(userId: number): Promise<ShortenedURL[]> {
+  async findManyByUserId(userId: string): Promise<ShortenedURL[]> {
     return this.data.filter((item) => item.userId === userId);
   }
 
   async create(data: ICreateShortenedURL): Promise<ShortenedURL> {
     const newURL = new ShortenedURL({
-      id: this.idCounter,
+      id: randomUUID(),
       urlOrigin: data.urlOrigin,
       userId: data.userId,
       code: data.code,
@@ -32,12 +32,10 @@ export class ShortenedURLRepositoryInMemory implements ShortenedURLRepository {
     });
     this.data.push(newURL);
 
-    this.idCounter += 1;
-
     return newURL;
   }
 
-  async update(id: number, data: IUpdateShortenedURL): Promise<ShortenedURL> {
+  async update(id: string, data: IUpdateShortenedURL): Promise<ShortenedURL> {
     const updatedURL = this.data.find((item) => item.id === id);
 
     if (!updatedURL)
@@ -53,7 +51,7 @@ export class ShortenedURLRepositoryInMemory implements ShortenedURLRepository {
     return updatedURL;
   }
 
-  async delete(id: number): Promise<void> {
+  async delete(id: string): Promise<void> {
     const updatedURL = this.data.find((item) => item.id === id);
     if (!updatedURL)
       throw Error('Error trying to delete url that does not exists');

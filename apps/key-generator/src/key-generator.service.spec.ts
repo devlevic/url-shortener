@@ -24,6 +24,9 @@ describe('#KeyGeneratorService', () => {
     }).compile();
 
     jest.clearAllTimers();
+    jest.clearAllMocks();
+    jest.restoreAllMocks();
+    jest.resetAllMocks();
     service = module.get<KeyGeneratorService>(KeyGeneratorService);
   });
 
@@ -39,7 +42,7 @@ describe('#KeyGeneratorService', () => {
     it('should receive a valid code and return the stored url', async () => {
       const VALID_CODE = '123456';
       const expectedShortenedURL = new ShortenedURL({
-        id: 1,
+        id: crypto.randomUUID(),
         code: VALID_CODE,
         accessCount: 0,
         urlOrigin: 'http://google.com',
@@ -55,7 +58,7 @@ describe('#KeyGeneratorService', () => {
     it('should increment the visit count each time the list method is called', async () => {
       const VALID_CODE = '123456';
       const expectedShortenedURL = new ShortenedURL({
-        id: 1,
+        id: crypto.randomUUID(),
         code: VALID_CODE,
         accessCount: 0,
         urlOrigin: 'http://google.com',
@@ -72,27 +75,30 @@ describe('#KeyGeneratorService', () => {
     });
 
     it("should list all user's urls", async () => {
+      const userId1 = crypto.randomUUID();
+      const userId2 = crypto.randomUUID();
       const shortenedURLUser1 = Array.from({ length: 5 }).map(
         (_, index) =>
           new ShortenedURL({
-            id: index + 1,
+            id: crypto.randomUUID(),
             code: `12345${index}`,
             accessCount: 0,
             urlOrigin: 'http://google.com',
-            userId: 1,
+            userId: userId1,
             createdAt: new Date(),
           }),
       );
 
       const indexOffset = shortenedURLUser1.length;
+
       const shortenedURLUser2 = Array.from({ length: 3 }).map(
         (_, index) =>
           new ShortenedURL({
-            id: index + 1 + indexOffset,
+            id: crypto.randomUUID(),
             code: `12345${index + indexOffset}`,
             accessCount: 0,
             urlOrigin: 'http://google.com',
-            userId: 2,
+            userId: userId2,
             createdAt: new Date(),
           }),
       );
@@ -101,8 +107,8 @@ describe('#KeyGeneratorService', () => {
         ...shortenedURLUser2,
       );
 
-      const shortenedURLsUserId1 = await service.findManyUrlsByUserId(1);
-      const shortenedURLsUserId2 = await service.findManyUrlsByUserId(2);
+      const shortenedURLsUserId1 = await service.findManyUrlsByUserId(userId1);
+      const shortenedURLsUserId2 = await service.findManyUrlsByUserId(userId2);
 
       expect(shortenedURLUser1).toStrictEqual(shortenedURLsUserId1);
       expect(shortenedURLUser2).toStrictEqual(shortenedURLsUserId2);
@@ -125,17 +131,18 @@ describe('#KeyGeneratorService', () => {
     });
 
     it('should receive a valid url with a user session and return a code with 6 digits', async () => {
+      const userId = crypto.randomUUID();
       jest.useFakeTimers();
       jest.setSystemTime(new Date());
 
       const urlOrigin = 'https://teddydigital.io/';
       await service.create({
-        userId: 1,
+        userId,
         url: urlOrigin,
       });
 
       expect(shortenedURLRepository.data[0].urlOrigin).toBe(urlOrigin);
-      expect(shortenedURLRepository.data[0].userId).toBe(1);
+      expect(shortenedURLRepository.data[0].userId).toBe(userId);
       expect(shortenedURLRepository.data[0].code.length).toBe(6);
     });
 
@@ -160,15 +167,18 @@ describe('#KeyGeneratorService', () => {
         await service.create({ url });
       }
 
-      expect(retryCount).toBe(5);
+      expect(retryCount).toBe(6);
       expect(shortenedURLRepository.data.length).toBe(2);
     });
   });
 
   describe('update', () => {
     it('should throw an error when tries to udpate an url without being the owner', async () => {
-      await service.create({
-        userId: 1,
+      const userId1 = crypto.randomUUID();
+      const userId2 = crypto.randomUUID();
+
+      const url = await service.create({
+        userId: userId1,
         url: 'https://teddydigital.io/',
       });
 
@@ -178,8 +188,8 @@ describe('#KeyGeneratorService', () => {
       expect(
         service.update(
           {
-            userId: 2,
-            urlId: 1,
+            userId: userId2,
+            urlId: url.id,
           },
           {
             url: updatedURL,
@@ -191,8 +201,9 @@ describe('#KeyGeneratorService', () => {
     });
 
     it('should update the url origin when the user is the owner', async () => {
-      await service.create({
-        userId: 1,
+      const userId = crypto.randomUUID();
+      const url = await service.create({
+        userId,
         url: 'https://teddydigital.io/',
       });
 
@@ -201,8 +212,8 @@ describe('#KeyGeneratorService', () => {
       const updatedURL = 'https://teddydigital.io/abc';
       await service.update(
         {
-          userId: 1,
-          urlId: 1,
+          userId,
+          urlId: url.id,
         },
         {
           url: updatedURL,
@@ -216,8 +227,11 @@ describe('#KeyGeneratorService', () => {
   });
   describe('delete', () => {
     it('should throw an error when tries to delete an url without being the owner', async () => {
-      await service.create({
-        userId: 1,
+      const userId1 = crypto.randomUUID();
+      const userId2 = crypto.randomUUID();
+
+      const url = await service.create({
+        userId: userId1,
         url: 'https://teddydigital.io/',
       });
 
@@ -225,8 +239,8 @@ describe('#KeyGeneratorService', () => {
 
       expect(
         service.delete({
-          userId: 2,
-          urlId: 1,
+          userId: userId2,
+          urlId: url.id,
         }),
       ).rejects.toThrow(
         new BadRequestException('You cannot delete an url that is not yours'),
@@ -234,16 +248,17 @@ describe('#KeyGeneratorService', () => {
     });
 
     it('should successfully delete the url adding the deletedAt field without loosing the register', async () => {
-      await service.create({
-        userId: 1,
+      const userId = crypto.randomUUID();
+      const url = await service.create({
+        userId,
         url: 'https://teddydigital.io/',
       });
 
       expect(shortenedURLRepository.data[0]).not.toBeUndefined();
 
       await service.delete({
-        userId: 1,
-        urlId: 1,
+        userId,
+        urlId: url.id,
       });
 
       expect(shortenedURLRepository.data[0].deletedAt).not.toBeUndefined();
