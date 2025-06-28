@@ -1,6 +1,9 @@
 import { Body, Controller, Post } from '@nestjs/common';
 import { AccountService } from './account.service';
 import { SignUpDto } from './dto/sign-up.dto';
+import { SignInDto } from './dto/sign-in.dto';
+import { plainToInstance } from 'class-transformer';
+import { SignInResponseDto } from './dto/sign-in-response.dto';
 
 @Controller('/api/account')
 export class AccountController {
@@ -12,7 +15,9 @@ export class AccountController {
   }
 
   @Post('/sign-in')
-  signIn(@Body() credentials: SignUpDto) {
-    return this.accountService.createUserSession(credentials);
+  async signIn(@Body() credentials: SignInDto) {
+    const token = await this.accountService.createUserSession(credentials);
+
+    return plainToInstance(SignInResponseDto, token);
   }
 }

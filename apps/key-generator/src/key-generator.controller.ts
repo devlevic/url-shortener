@@ -20,12 +20,24 @@ import {
   RequestAuthenticated,
   RequestOptionalAuthenticated,
 } from 'apps/shared/express-type';
+import {
+  ApiBadRequestResponse,
+  ApiBearerAuth,
+  ApiOkResponse,
+  ApiResponse,
+  ApiUnauthorizedResponse,
+} from '@nestjs/swagger';
+import { ShortenedUrlResponseDto } from './dto/shortened-url-response.dto';
+import { plainToInstance } from 'class-transformer';
 
 @Controller()
 export class KeyGeneratorController {
   constructor(private readonly keyGeneratorService: KeyGeneratorService) {}
 
   @Get(':code')
+  @ApiBadRequestResponse({
+    description: 'Returns "URL was not found" if you provided an invalid code',
+  })
   async findByCode(
     @Param('code') code: string,
 
@@ -39,19 +51,34 @@ export class KeyGeneratorController {
       .redirect(shortenedUrl.urlOrigin);
   }
 
+  @ApiBearerAuth()
+  @ApiResponse({
+    status: 201,
+    type: ShortenedUrlResponseDto,
+  })
   @Post('/api/shorten-urls')
   @UseGuards(OptionalAuthGuard)
-  createURL(
+  async createURL(
     @Req() req: RequestOptionalAuthenticated,
     @Body() createShortenedUrlDto: CreateShortenedUrlDto,
   ) {
     const user = req.user;
-    return this.keyGeneratorService.create({
+    const createdShortenedUrl = await this.keyGeneratorService.create({
       ...createShortenedUrlDto,
       userId: user?.id,
     });
+
+    return plainToInstance(ShortenedUrlResponseDto, createdShortenedUrl);
   }
 
+  @ApiBearerAuth()
+  @ApiResponse({
+    status: 200,
+    description: "List all user's URLs",
+    isArray: true,
+    type: ShortenedUrlResponseDto,
+  })
+  @ApiUnauthorizedResponse()
   @Get('/api/shorten-urls')
   @UseGuards(AuthGuard)
   async listAllUserURLs(@Req() req: RequestAuthenticated) {
@@ -60,37 +87,64 @@ export class KeyGeneratorController {
       user.id,
     );
 
-    return shortenedUrl;
+    return plainToInstance(ShortenedUrlResponseDto, shortenedUrl);
   }
 
+  @ApiBearerAuth()
+  @ApiUnauthorizedResponse()
+  @ApiBadRequestResponse({
+    description: 'Returns "Url does not exists" if you provided an invalid id',
+  })
+  @ApiResponse({
+    status: 413,
+    description:
+      'Returns "You cannot update an url that is not yours" if you provided an id that is not yours',
+  })
+  @ApiOkResponse({
+    description: 'Show updated url',
+    isArray: true,
+    type: ShortenedUrlResponseDto,
+  })
   @Patch('/api/shorten-urls/:id')
   @UseGuards(AuthGuard)
-  updateURL(
+  async updateURL(
     @Req() req: RequestAuthenticated,
     @Body() createShortenedUrlDto: CreateShortenedUrlDto,
   ) {
     const user = req.user;
     const id = req.params.id;
 
-    return this.keyGeneratorService.update(
+    const updatedURL = await this.keyGeneratorService.update(
       {
         userId: user.id,
         urlId: id,
       },
       createShortenedUrlDto,
     );
+    return plainToInstance(ShortenedUrlResponseDto, updatedURL);
   }
 
-  @Delete('/api/shorten-urls/:urlId')
+  @ApiBearerAuth()
+  @ApiUnauthorizedResponse()
+  @ApiBadRequestResponse({
+    description: 'Returns "Url does not exists" if you provided an invalid id',
+  })
+  @ApiResponse({
+    status: 413,
+    description:
+      'Returns "You cannot delete an url that is not yours" if you provided an id that is not yours',
+  })
+  @ApiOkResponse()
+  @Delete('/api/shorten-urls/:id')
   @UseGuards(AuthGuard)
   async deleteURL(@Req() req: RequestAuthenticated) {
     const user = req.user;
-    const urlId = req.params.urlId;
-    const shortenedUrl = await this.keyGeneratorService.delete({
+    const urlId = req.params.id;
+    await this.keyGeneratorService.delete({
       userId: user.id,
       urlId,
     });
 
-    return shortenedUrl;
+    return;
   }
 }

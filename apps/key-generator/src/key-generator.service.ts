@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, HttpException, Injectable } from '@nestjs/common';
 import { ShortenedURLRepository } from './repositories/shortened-url.repository';
 import { RandomKeyGeneratorService } from './random-key-generator/random-key-generator.service';
 
@@ -12,7 +12,7 @@ export class KeyGeneratorService {
   async visitURL(code: string) {
     const url = await this.shortenedUrlRepository.findOneByCode(code);
 
-    if (!url) throw new BadRequestException('URL was not found');
+    if (!url) throw new HttpException('URL was not found', 413);
 
     await this.shortenedUrlRepository.update(url.id, {
       accessCount: url.accessCount + 1,
@@ -58,8 +58,9 @@ export class KeyGeneratorService {
     if (!shortenedURL) throw new BadRequestException('Url does not exists');
 
     if (conditions.userId !== shortenedURL.userId)
-      throw new BadRequestException(
+      throw new HttpException(
         'You cannot update an url that is not yours',
+        413,
       );
 
     const updatedURL = await this.shortenedUrlRepository.update(
@@ -77,8 +78,9 @@ export class KeyGeneratorService {
     if (!shortenedURL) throw new BadRequestException('Url does not exists');
 
     if (conditions.userId !== shortenedURL.userId)
-      throw new BadRequestException(
+      throw new HttpException(
         'You cannot delete an url that is not yours',
+        413,
       );
 
     await this.shortenedUrlRepository.delete(conditions.urlId);
