@@ -11,7 +11,7 @@ import {
   Res,
   UseGuards,
 } from '@nestjs/common';
-import { KeyGeneratorService } from './key-generator.service';
+import { ShortenerService } from './shortener.service';
 import { CreateShortenedUrlDto } from './dto/create-shortened-url.dto';
 import type { Response } from 'express';
 import { AuthGuard } from 'apps/shared/auth.guard';
@@ -31,8 +31,8 @@ import { ShortenedUrlResponseDto } from './dto/shortened-url-response.dto';
 import { plainToInstance } from 'class-transformer';
 
 @Controller()
-export class KeyGeneratorController {
-  constructor(private readonly keyGeneratorService: KeyGeneratorService) {}
+export class ShortenerController {
+  constructor(private readonly keyGeneratorService: ShortenerService) {}
 
   @Get(':code')
   @ApiBadRequestResponse({

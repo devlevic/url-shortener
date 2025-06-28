@@ -1,6 +1,6 @@
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import * as KeyGeneratorSchemas from '../key-generator/src/typeorm/typeorm-entities';
+import * as KeyGeneratorSchemas from '../shortener/src/typeorm/typeorm-entities';
 import * as AccountSchemas from '../account/src/typeorm/typeorm-entities';
 
 export class TypeormConfigFactory {

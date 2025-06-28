@@ -1,7 +1,5 @@
 import { EntitySchema } from 'typeorm';
 import { ShortenedURL } from '../entities/shortened-url';
-import { User } from 'apps/account/src/entities/user';
-import { UserSchema } from 'apps/account/src/typeorm/typeorm-entities';
 
 export const ShortenedURLSchema = new EntitySchema<ShortenedURL>({
   name: 'ShortenedURL',

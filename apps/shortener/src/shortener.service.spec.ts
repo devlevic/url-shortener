@@ -1,5 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { KeyGeneratorService } from './key-generator.service';
+import { ShortenerService } from './shortener.service';
 import { ShortenedURLRepositoryInMemory } from './repositories/implementation/shortened-url-in-memory.repository';
 import { ShortenedURLRepository } from './repositories/shortened-url.repository';
 import { ShortenedURL } from './entities/shortened-url';
@@ -13,15 +13,15 @@ const TESTING_KEYS = {
   ENCODE_LENGTH: 6,
 };
 
-describe('#KeyGeneratorService', () => {
-  let service: KeyGeneratorService;
+describe('#ShortenerService', () => {
+  let service: ShortenerService;
   let shortenedURLRepository: ShortenedURLRepositoryInMemory;
 
   beforeEach(async () => {
     shortenedURLRepository = new ShortenedURLRepositoryInMemory();
     const module: TestingModule = await Test.createTestingModule({
       providers: [
-        KeyGeneratorService,
+        ShortenerService,
         RandomKeyGeneratorService,
         {
           provide: ConfigService,
@@ -41,7 +41,7 @@ describe('#KeyGeneratorService', () => {
     jest.clearAllMocks();
     jest.restoreAllMocks();
     jest.resetAllMocks();
-    service = module.get<KeyGeneratorService>(KeyGeneratorService);
+    service = module.get<ShortenerService>(ShortenerService);
   });
 
   describe('list', () => {

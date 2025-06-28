@@ -19,13 +19,13 @@
         "tsConfigPath": "apps/account/tsconfig.app.json"
       }
     },
-    "key-generator": {
+    "shortener": {
       "type": "application",
-      "root": "apps/key-generator",
+      "root": "apps/shortener",
       "entryFile": "main",
-      "sourceRoot": "apps/key-generator/src",
+      "sourceRoot": "apps/shortener/src",
       "compilerOptions": {
-        "tsConfigPath": "apps/key-generator/tsconfig.app.json"
+        "tsConfigPath": "apps/shortener/tsconfig.app.json"
       }
     },
     "main": {

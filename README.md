@@ -11,7 +11,7 @@ Organização dos diretórios principais:
 .docker/            # Arquivos de configuração do Docker
 apps/
 ├─ accounts/        # Módulo de cadastro e autenticação de usuários
-├─ key-generator/   # Geração de chaves únicas para URLs
+├─ shortener/       # Geração de chaves únicas para URLs
 ├─ main/            # Ponto de entrada da aplicação NestJS
 └─ shared/          # Componentes e utilitários compartilhados entre os módulos
 

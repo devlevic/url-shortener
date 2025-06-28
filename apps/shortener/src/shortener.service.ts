@@ -3,7 +3,7 @@ import { ShortenedURLRepository } from './repositories/shortened-url.repository'
 import { RandomKeyGeneratorService } from './random-key-generator/random-key-generator.service';
 
 @Injectable()
-export class KeyGeneratorService {
+export class ShortenerService {
   constructor(
     private shortenedUrlRepository: ShortenedURLRepository,
     private randomKeyGeneratorService: RandomKeyGeneratorService,
