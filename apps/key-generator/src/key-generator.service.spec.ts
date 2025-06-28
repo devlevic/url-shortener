@@ -113,6 +113,28 @@ describe('#KeyGeneratorService', () => {
       expect(shortenedURLUser1).toStrictEqual(shortenedURLsUserId1);
       expect(shortenedURLUser2).toStrictEqual(shortenedURLsUserId2);
     });
+
+    it("should list all user's urls except the deleted one", async () => {
+      const userId1 = crypto.randomUUID();
+      const shortenedURLUser1 = Array.from({ length: 5 }).map(
+        (_, index) =>
+          new ShortenedURL({
+            id: crypto.randomUUID(),
+            code: `12345${index}`,
+            accessCount: 0,
+            urlOrigin: 'http://google.com',
+            userId: userId1,
+            createdAt: new Date(),
+          }),
+      );
+
+      shortenedURLRepository.data.push(...shortenedURLUser1);
+
+      shortenedURLRepository.data[0].deletedAt = new Date();
+      const shortenedURLsUserId1 = await service.findManyUrlsByUserId(userId1);
+
+      expect(shortenedURLsUserId1.length).toEqual(shortenedURLUser1.length - 1);
+    });
   });
 
   describe('insert', () => {

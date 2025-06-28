@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   HttpStatus,
   Param,
@@ -12,7 +13,7 @@ import {
 } from '@nestjs/common';
 import { KeyGeneratorService } from './key-generator.service';
 import { CreateShortenedUrlDto } from './dto/create-shortened-url.dto';
-import type { Request, Response } from 'express';
+import type { Response } from 'express';
 import { AuthGuard } from 'apps/shared/auth.guard';
 import { OptionalAuthGuard } from 'apps/shared/optional-auth.guard';
 import {
@@ -51,6 +52,17 @@ export class KeyGeneratorController {
     });
   }
 
+  @Get('/api/shorten-urls')
+  @UseGuards(AuthGuard)
+  async listAllUserURLs(@Req() req: RequestAuthenticated) {
+    const user = req.user;
+    const shortenedUrl = await this.keyGeneratorService.findManyUrlsByUserId(
+      user.id,
+    );
+
+    return shortenedUrl;
+  }
+
   @Patch('/api/shorten/:id')
   @UseGuards(AuthGuard)
   updateURL(
@@ -67,5 +79,18 @@ export class KeyGeneratorController {
       },
       createShortenedUrlDto,
     );
+  }
+
+  @Delete('/api/shorten-urls/:urlId')
+  @UseGuards(AuthGuard)
+  async deleteURL(@Req() req: RequestAuthenticated) {
+    const user = req.user;
+    const urlId = req.params.urlId;
+    const shortenedUrl = await this.keyGeneratorService.delete({
+      userId: user.id,
+      urlId,
+    });
+
+    return shortenedUrl;
   }
 }

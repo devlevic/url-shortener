@@ -25,6 +25,7 @@ export const UserSchema = new EntitySchema<User>({
     deletedAt: {
       type: 'date',
       nullable: true,
+      deleteDate: true,
     },
   },
 });

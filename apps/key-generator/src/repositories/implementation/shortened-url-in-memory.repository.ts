@@ -17,8 +17,14 @@ export class ShortenedURLRepositoryInMemory implements ShortenedURLRepository {
     return this.data.find((item) => item.code === code);
   }
 
-  async findManyByUserId(userId: string): Promise<ShortenedURL[]> {
+  async findManyUrlsByUserId(userId: string): Promise<ShortenedURL[]> {
     return this.data.filter((item) => item.userId === userId);
+  }
+
+  async findManyActiveUrlsByUserId(userId: string): Promise<ShortenedURL[]> {
+    return this.data.filter(
+      (item) => item.userId === userId && item.deletedAt === undefined,
+    );
   }
 
   async create(data: ICreateShortenedURL): Promise<ShortenedURL> {

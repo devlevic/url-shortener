@@ -34,7 +34,18 @@ export class ShortenedURLTypeORMRepository implements ShortenedURLRepository {
 
     return shortenedURL || undefined;
   }
-  async findManyByUserId(userId: string): Promise<ShortenedURL[]> {
+  async findManyUrlsByUserId(userId: string): Promise<ShortenedURL[]> {
+    const shortenedURL = await this.shortenedURLRepository.find({
+      where: {
+        userId,
+      },
+      withDeleted: true,
+    });
+
+    return shortenedURL;
+  }
+
+  async findManyActiveUrlsByUserId(userId: string): Promise<ShortenedURL[]> {
     const shortenedURL = await this.shortenedURLRepository.find({
       where: {
         userId,

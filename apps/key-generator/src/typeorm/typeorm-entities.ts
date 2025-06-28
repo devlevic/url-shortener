@@ -34,6 +34,7 @@ export const ShortenedURLSchema = new EntitySchema<ShortenedURL>({
     deletedAt: {
       type: 'date',
       nullable: true,
+      deleteDate: true,
     },
   },
 });

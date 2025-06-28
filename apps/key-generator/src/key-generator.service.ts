@@ -19,7 +19,8 @@ export class KeyGeneratorService {
   }
 
   async findManyUrlsByUserId(userId: string) {
-    const urls = await this.shortenedUrlRepository.findManyByUserId(userId);
+    const urls =
+      await this.shortenedUrlRepository.findManyActiveUrlsByUserId(userId);
 
     return urls;
   }
