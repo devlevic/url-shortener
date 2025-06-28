@@ -28,29 +28,47 @@ describe('#KeyGeneratorService', () => {
   });
 
   describe('list', () => {
-    it('should receive an invalid code and throw an not found error', async () => {
+    it('should receive an invalid code and throw an error', async () => {
       const INVALID_CODE = '12345';
 
-      expect(service.findOneUrlByCode(INVALID_CODE)).rejects.toThrow(
+      expect(service.visitURL(INVALID_CODE)).rejects.toThrow(
         new BadRequestException('URL was not found'),
       );
     });
 
-    it('should receive a valid code and return the undefined if the url was not found', async () => {
-      const SAVED_CODE = '123457';
-      const UNSAVED_CODE = '123456';
+    it('should receive a valid code and return the stored url', async () => {
+      const VALID_CODE = '123456';
       const expectedShortenedURL = new ShortenedURL({
         id: 1,
-        code: SAVED_CODE,
+        code: VALID_CODE,
         accessCount: 0,
         urlOrigin: 'http://google.com',
         createdAt: new Date(),
       });
       shortenedURLRepository.data.push(expectedShortenedURL);
 
-      const shortenedURL = await service.findOneUrlByCode(UNSAVED_CODE);
+      const shortenedURL = await service.visitURL(VALID_CODE);
 
-      expect(shortenedURL).toBeUndefined();
+      expect(shortenedURL).toStrictEqual(expectedShortenedURL);
+    });
+
+    it('should increment the visit count each time the list method is called', async () => {
+      const VALID_CODE = '123456';
+      const expectedShortenedURL = new ShortenedURL({
+        id: 1,
+        code: VALID_CODE,
+        accessCount: 0,
+        urlOrigin: 'http://google.com',
+        createdAt: new Date(),
+      });
+      shortenedURLRepository.data.push(expectedShortenedURL);
+
+      expect(shortenedURLRepository.data[0].accessCount).toBe(0);
+      await service.visitURL(VALID_CODE);
+      expect(shortenedURLRepository.data[0].accessCount).toBe(1);
+      await service.visitURL(VALID_CODE);
+      await service.visitURL(VALID_CODE);
+      expect(shortenedURLRepository.data[0].accessCount).toBe(3);
     });
 
     it("should list all user's urls", async () => {

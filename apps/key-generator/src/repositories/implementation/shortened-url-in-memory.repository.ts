@@ -43,7 +43,12 @@ export class ShortenedURLRepositoryInMemory implements ShortenedURLRepository {
     if (!updatedURL)
       throw Error('Error trying to udpate url that does not exists');
 
-    updatedURL.urlOrigin = data.urlOrigin;
+    if (data.urlOrigin !== undefined) {
+      updatedURL.urlOrigin = data.urlOrigin;
+    }
+    if (data.accessCount !== undefined) {
+      updatedURL.accessCount = data.accessCount;
+    }
 
     return updatedURL;
   }

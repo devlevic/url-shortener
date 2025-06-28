@@ -6,10 +6,14 @@ import { randomUUID } from 'crypto';
 export class KeyGeneratorService {
   constructor(private shortenedUrlRepository: ShortenedURLRepository) {}
 
-  async findOneUrlByCode(code: string) {
+  async visitURL(code: string) {
     const url = await this.shortenedUrlRepository.findOneByCode(code);
 
     if (!url) throw new BadRequestException('URL was not found');
+
+    await this.shortenedUrlRepository.update(url.id, {
+      accessCount: url.accessCount + 1,
+    });
 
     return url;
   }

@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Post, Req, Res } from '@nestjs/common';
+import { Body, Controller, Get, Param, Post, Res } from '@nestjs/common';
 import { KeyGeneratorService } from './key-generator.service';
 import { CreateShortenedUrlDto } from './dto/create-shortened-url.dto';
 import type { Response } from 'express';
@@ -9,7 +9,7 @@ export class KeyGeneratorController {
 
   @Get('/:code')
   async findByCode(@Param('code') code: string, @Res() res: Response) {
-    const shortenedUrl = await this.keyGeneratorService.findOneUrlByCode(code);
+    const shortenedUrl = await this.keyGeneratorService.visitURL(code);
 
     res.status(302).redirect(shortenedUrl.urlOrigin);
   }

@@ -7,7 +7,8 @@ export interface ICreateShortenedURL {
 }
 
 export interface IUpdateShortenedURL {
-  urlOrigin: string;
+  urlOrigin?: string;
+  accessCount?: number;
 }
 
 export abstract class ShortenedURLRepository {
@@ -15,6 +16,6 @@ export abstract class ShortenedURLRepository {
   abstract findOneByCode(code: string): Promise<ShortenedURL | undefined>;
   abstract findManyByUserId(userId: number): Promise<ShortenedURL[]>;
   abstract create(user: ICreateShortenedURL): Promise<ShortenedURL>;
-  abstract update(id: number, user: IUpdateShortenedURL): Promise<ShortenedURL>;
+  abstract update(id: number, data: IUpdateShortenedURL): Promise<ShortenedURL>;
   abstract delete(id: number): Promise<void>;
 }
