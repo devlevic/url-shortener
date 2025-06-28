@@ -39,7 +39,7 @@ export class KeyGeneratorController {
       .redirect(shortenedUrl.urlOrigin);
   }
 
-  @Post('/api/shorten')
+  @Post('/api/shorten-urls')
   @UseGuards(OptionalAuthGuard)
   createURL(
     @Req() req: RequestOptionalAuthenticated,
@@ -63,7 +63,7 @@ export class KeyGeneratorController {
     return shortenedUrl;
   }
 
-  @Patch('/api/shorten/:id')
+  @Patch('/api/shorten-urls/:id')
   @UseGuards(AuthGuard)
   updateURL(
     @Req() req: RequestAuthenticated,
