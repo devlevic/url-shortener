@@ -1,0 +1,12 @@
+services:
+  nest:
+    build:
+      context: .
+      dockerfile: ./.docker/nest.dockerfile
+    ports:
+      - "${NEST_PORT}:${NEST_PORT}"
+    volumes:
+      - .:/app
+      - /app/node_modules
+    working_dir: /app
+    env_file: .env
