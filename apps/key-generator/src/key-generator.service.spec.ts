@@ -5,6 +5,13 @@ import { ShortenedURLRepository } from './repositories/shortened-url.repository'
 import { ShortenedURL } from './entities/shortened-url';
 import { BadRequestException } from '@nestjs/common';
 import * as crypto from 'crypto';
+import { RandomKeyGeneratorService } from './random-key-generator/random-key-generator.service';
+import { ConfigService } from '@nestjs/config';
+
+const TESTING_KEYS = {
+  ENCODE_CHARS: 'abcqweq21',
+  ENCODE_LENGTH: 6,
+};
 
 describe('#KeyGeneratorService', () => {
   let service: KeyGeneratorService;
@@ -15,6 +22,13 @@ describe('#KeyGeneratorService', () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         KeyGeneratorService,
+        RandomKeyGeneratorService,
+        {
+          provide: ConfigService,
+          useValue: {
+            get: (key: string) => TESTING_KEYS[key as 'ENCODE_CHARS'],
+          },
+        },
         {
           provide: ShortenedURLRepository,
           useValue: shortenedURLRepository,
@@ -175,13 +189,14 @@ describe('#KeyGeneratorService', () => {
       const urlOrigin = 'https://teddydigital.io/';
       let retryCount = 0;
 
-      jest.spyOn(crypto, 'randomUUID').mockImplementation(() => {
-        retryCount += 1;
-        if (retryCount < 5)
-          return `${123456}-${123456}-${123456}-${123456}-${123456}`;
+      jest
+        .spyOn(RandomKeyGeneratorService.prototype, 'generate')
+        .mockImplementation(() => {
+          retryCount += 1;
+          if (retryCount < 5) return '123456';
 
-        return `${123432}-${123456}-${123456}-${123456}-${123456}`;
-      });
+          return '322145';
+        });
 
       const urls = Array.from({ length: 2 }).map(() => urlOrigin);
 
@@ -189,7 +204,7 @@ describe('#KeyGeneratorService', () => {
         await service.create({ url });
       }
 
-      expect(retryCount).toBe(6);
+      expect(retryCount).toBe(5);
       expect(shortenedURLRepository.data.length).toBe(2);
     });
   });
