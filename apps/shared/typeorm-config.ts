@@ -1,6 +1,7 @@
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import * as Schemas from './typeorm-entities';
+import * as KeyGeneratorSchemas from '../key-generator/src/typeorm/typeorm-entities';
+import * as AccountSchemas from '../account/src/typeorm/typeorm-entities';
 
 export class TypeormConfigFactory {
   static forRootAsync() {
@@ -14,7 +15,10 @@ export class TypeormConfigFactory {
           username: configService.get('DB_USERNAME'),
           password: configService.get('DB_PASSWORD'),
           database: configService.get('DB_NAME'),
-          entities: Schemas,
+          entities: {
+            ...KeyGeneratorSchemas,
+            ...AccountSchemas,
+          },
           synchronize: true,
         };
       },

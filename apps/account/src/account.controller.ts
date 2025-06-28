@@ -1,12 +1,18 @@
-import { Controller, Get } from '@nestjs/common';
+import { Body, Controller, Post } from '@nestjs/common';
 import { AccountService } from './account.service';
+import { SignUpDto } from './dto/sign-up.dto';
 
-@Controller()
+@Controller('/api/account')
 export class AccountController {
   constructor(private readonly accountService: AccountService) {}
 
-  @Get()
-  getHello(): string {
-    return this.accountService.getHello();
+  @Post('/sign-up')
+  signUp(@Body() userData: SignUpDto) {
+    return this.accountService.createUserAccount(userData);
+  }
+
+  @Post('/sign-in')
+  signIn(@Body() credentials: SignUpDto) {
+    return this.accountService.createUserSession(credentials);
   }
 }

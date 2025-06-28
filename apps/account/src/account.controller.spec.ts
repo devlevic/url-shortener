@@ -15,8 +15,6 @@ describe('AccountController', () => {
   });
 
   describe('root', () => {
-    it('should return "Hello World!"', () => {
-      expect(accountController.getHello()).toBe('Hello World!');
-    });
+    it.todo('should return "Hello World!"');
   });
 });
