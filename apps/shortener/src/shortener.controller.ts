@@ -62,7 +62,7 @@ export class ShortenerController {
     status: 201,
     type: ShortenedUrlResponseDto,
   })
-  @Post('/api/shorten-urls')
+  @Post('/api/shortener')
   @UseGuards(OptionalAuthGuard)
   async createURL(
     @Req() req: RequestOptionalAuthenticated,
@@ -85,7 +85,7 @@ export class ShortenerController {
     type: ShortenedUrlResponseDto,
   })
   @ApiUnauthorizedResponse()
-  @Get('/api/shorten-urls')
+  @Get('/api/shortener')
   @UseGuards(AuthGuard)
   async listAllUserURLs(@Req() req: RequestAuthenticated) {
     const user = req.user;
@@ -116,7 +116,7 @@ export class ShortenerController {
     isArray: true,
     type: ShortenedUrlResponseDto,
   })
-  @Patch('/api/shorten-urls/:id')
+  @Patch('/api/shortener/:id')
   @UseGuards(AuthGuard)
   async updateURL(
     @Req() req: RequestAuthenticated,
@@ -151,7 +151,7 @@ export class ShortenerController {
       'Returns "You cannot delete an url that is not yours" if you provided an id that is not yours',
   })
   @ApiOkResponse()
-  @Delete('/api/shorten-urls/:id')
+  @Delete('/api/shortener/:id')
   @UseGuards(AuthGuard)
   async deleteURL(@Req() req: RequestAuthenticated) {
     const user = req.user;
