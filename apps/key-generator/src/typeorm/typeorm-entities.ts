@@ -1,5 +1,7 @@
 import { EntitySchema } from 'typeorm';
 import { ShortenedURL } from '../entities/shortened-url';
+import { User } from 'apps/account/src/entities/user';
+import { UserSchema } from 'apps/account/src/typeorm/typeorm-entities';
 
 export const ShortenedURLSchema = new EntitySchema<ShortenedURL>({
   name: 'ShortenedURL',
@@ -36,6 +38,14 @@ export const ShortenedURLSchema = new EntitySchema<ShortenedURL>({
       type: 'timestamptz',
       nullable: true,
       deleteDate: true,
+    },
+  },
+  relations: {
+    user: {
+      type: 'one-to-one',
+      target: 'User',
+      nullable: true,
+      joinColumn: true,
     },
   },
 });

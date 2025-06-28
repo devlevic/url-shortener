@@ -1,3 +1,5 @@
+import { User } from 'apps/account/src/entities/user';
+
 export class ShortenedURL {
   id: string;
   userId?: string;
@@ -8,6 +10,8 @@ export class ShortenedURL {
   createdAt: Date;
   updatedAt?: Date;
   deletedAt?: Date;
+
+  user?: User;
 
   constructor(props: ShortenedURL) {
     this.id = props.id;
