@@ -38,9 +38,14 @@ export const ShortenedURLSchema = new EntitySchema<ShortenedURL>({
       deleteDate: true,
     },
   },
+  uniques: [
+    {
+      columns: ['code', 'deletedAt'],
+    },
+  ],
   relations: {
     user: {
-      type: 'one-to-one',
+      type: 'one-to-many',
       target: 'User',
       nullable: true,
       joinColumn: true,
