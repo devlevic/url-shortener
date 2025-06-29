@@ -12,7 +12,7 @@ export class ShortenerService {
   async visitURL(code: string) {
     const url = await this.shortenedUrlRepository.findOneByCode(code);
 
-    if (!url) throw new HttpException('URL was not found', 413);
+    if (!url) throw new HttpException('URL was not found', 400);
 
     await this.shortenedUrlRepository.update(url.id, {
       accessCount: url.accessCount + 1,
