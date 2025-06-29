@@ -1,9 +1,9 @@
-import { Test, TestingModule } from '@nestjs/testing';
-import { AccountService } from './account.service';
-import { UserRepository } from './repositories/user.repository';
-import { UserInMemoryRepository } from './repositories/implementation/user-in-memory.repository';
 import { BadRequestException } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
+import { Test, TestingModule } from '@nestjs/testing';
+import { AccountService } from './account.service';
+import { UserInMemoryRepository } from './repositories/implementation/user-in-memory.repository';
+import { UserRepository } from './repositories/user.repository';
 
 describe('#KeyGeneratorService', () => {
   let service: AccountService;
@@ -62,7 +62,7 @@ describe('#KeyGeneratorService', () => {
 
     expect(userInMemoryRepository.data.length).toBe(1);
 
-    expect(
+    await expect(
       service.createUserAccount({
         email: userMail,
         password: userPassword,
@@ -81,7 +81,7 @@ describe('#KeyGeneratorService', () => {
 
     expect(userInMemoryRepository.data.length).toBe(1);
 
-    expect(
+    await expect(
       service.createUserSession({
         email: userMail,
         password: 'invalid_password',

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/require-await */
 import { randomUUID } from 'crypto';
 import { ShortenedURL } from '../../entities/shortened-url';
 import {

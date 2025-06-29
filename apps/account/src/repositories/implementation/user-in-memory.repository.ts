@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/require-await */
 import { randomUUID } from 'crypto';
 import { User } from '../../entities/user';
 import { ICreateUser, UserRepository } from '../user.repository';

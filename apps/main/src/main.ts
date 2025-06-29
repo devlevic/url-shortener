@@ -4,7 +4,7 @@ import { NestFactory, Reflector } from '@nestjs/core';
 import { MainModule } from './main.module';
 
 import { ClassSerializerInterceptor, ValidationPipe } from '@nestjs/common';
-import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 
 async function bootstrap() {
   if (!process.env.NEST_PORT) throw new Error('Missing variable NEST_PORT');
@@ -30,4 +30,5 @@ async function bootstrap() {
 
   await app.listen(process.env.NEST_PORT);
 }
-bootstrap();
+
+void bootstrap();

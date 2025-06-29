@@ -6,8 +6,8 @@ export class RandomKeyGeneratorService {
   constructor(private configService: ConfigService) {}
 
   generate(): string {
-    const ENCODE_CHARS = this.configService.get('ENCODE_CHARS');
-    const ENCODE_LENGTH = this.configService.get('ENCODE_LENGTH');
+    const ENCODE_CHARS = this.configService.get('ENCODE_CHARS') as string;
+    const ENCODE_LENGTH = this.configService.get('ENCODE_LENGTH') as string;
 
     const code: string[] = [];
 

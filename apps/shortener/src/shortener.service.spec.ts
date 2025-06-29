@@ -1,12 +1,12 @@
+import { BadRequestException } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { Test, TestingModule } from '@nestjs/testing';
-import { ShortenerService } from './shortener.service';
+import * as crypto from 'crypto';
+import { ShortenedURL } from './entities/shortened-url';
+import { RandomKeyGeneratorService } from './random-key-generator/random-key-generator.service';
 import { ShortenedURLRepositoryInMemory } from './repositories/implementation/shortened-url-in-memory.repository';
 import { ShortenedURLRepository } from './repositories/shortened-url.repository';
-import { ShortenedURL } from './entities/shortened-url';
-import { BadRequestException } from '@nestjs/common';
-import * as crypto from 'crypto';
-import { RandomKeyGeneratorService } from './random-key-generator/random-key-generator.service';
-import { ConfigService } from '@nestjs/config';
+import { ShortenerService } from './shortener.service';
 
 const TESTING_KEYS = {
   ENCODE_CHARS: 'abcqweq21',
@@ -48,7 +48,7 @@ describe('#ShortenerService', () => {
     it('should receive an invalid code and throw an error', async () => {
       const INVALID_CODE = '12345';
 
-      expect(service.visitURL(INVALID_CODE)).rejects.toThrow(
+      await expect(service.visitURL(INVALID_CODE)).rejects.toThrow(
         new BadRequestException('URL was not found'),
       );
     });
@@ -222,7 +222,7 @@ describe('#ShortenerService', () => {
       expect(shortenedURLRepository.data[0]).not.toBeUndefined();
 
       const updatedURL = 'https://teddydigital.io/abc';
-      expect(
+      await expect(
         service.update(
           {
             userId: userId2,
@@ -274,7 +274,7 @@ describe('#ShortenerService', () => {
 
       expect(shortenedURLRepository.data[0]).not.toBeUndefined();
 
-      expect(
+      await expect(
         service.delete({
           userId: userId2,
           urlId: url.id,
