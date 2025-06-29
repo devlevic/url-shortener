@@ -1,5 +1,8 @@
+import './instrument';
+
 import { NestFactory, Reflector } from '@nestjs/core';
 import { MainModule } from './main.module';
+
 import { ClassSerializerInterceptor, ValidationPipe } from '@nestjs/common';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 
