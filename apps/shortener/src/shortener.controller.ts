@@ -29,8 +29,9 @@ import {
   ApiResponse,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
-import { ShortenedUrlResponseDto } from './dto/shortened-url-response.dto';
+import { ShortenedUrlResponseDto } from './dto/shortened-url-object-response.dto';
 import { plainToInstance } from 'class-transformer';
+import { ShortenedUrlEndpointResponseDto } from './dto/shortened-url-endpoint-response.dto';
 
 @Controller()
 export class ShortenerController {
@@ -60,7 +61,7 @@ export class ShortenerController {
   @ApiBearerAuth()
   @ApiResponse({
     status: 201,
-    type: ShortenedUrlResponseDto,
+    type: ShortenedUrlEndpointResponseDto,
   })
   @Post('/api/shortener')
   @UseGuards(OptionalAuthGuard)
@@ -74,7 +75,14 @@ export class ShortenerController {
       userId: user?.id,
     });
 
-    return plainToInstance(ShortenedUrlResponseDto, createdShortenedUrl);
+    const endpoint = new URL(
+      createdShortenedUrl.code,
+      `${req.protocol}://${req.host}`,
+    );
+
+    return plainToInstance(ShortenedUrlEndpointResponseDto, {
+      endpoint: endpoint.toString(),
+    });
   }
 
   @ApiBearerAuth()
