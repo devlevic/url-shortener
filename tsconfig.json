@@ -1,4 +1,5 @@
 {
+  "exclude": ["back_main"],
   "compilerOptions": {
     "module": "commonjs",
     "declaration": true,
@@ -17,6 +18,11 @@
     "noImplicitAny": true,
     "strictBindCallApply": true,
     "noFallthroughCasesInSwitch": true,
-    "paths": {}
+    "paths": {
+      "@/*": ["./src/*"],
+      "apps/*": ["./src/*"],
+      "@account/*": ["./src/modules/account/*"],
+      "@shared/*": ["./src/shared/*"]
+    }
   }
 }
